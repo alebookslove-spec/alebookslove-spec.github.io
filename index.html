@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Quiz degli Animali!</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .box {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        h1 { color: #ff6b6b; font-size: 28px; margin-top: 0; }
+        .emoji { font-size: 70px; margin: 15px 0; }
+        .domanda { font-size: 22px; color: #333; margin-bottom: 20px; font-weight: bold; }
+        .opzioni { display: flex; flex-direction: column; gap: 12px; }
+        button {
+            background-color: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        button:hover { transform: scale(1.03); background-color: #3dbbb2; }
+        #feedback { margin-top: 15px; font-size: 20px; font-weight: bold; min-height: 30px; }
+        .punteggio { color: #888; font-size: 16px; margin-bottom: 10px; }
+        .rigioca { background-color: #ff6b6b; margin-top: 20px; }
+        .rigioca:hover { background-color: #ee5253; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>🐾 Super Quiz degli Animali 🐾</h1>
+    <div class="punteggio" id="punteggio">Punti: 0</div>
+    <div id="gioco">
+        <div class="emoji" id="emoji">🦁</div>
+        <div class="domanda" id="domanda">Caricamento...</div>
+        <div class="opzioni" id="opzioni"></div>
+        <div id="feedback"></div>
+    </div>
+</div>
+
+<script>
+    const domande = [
+        {
+            emoji: "🦒",
+            testo: "Qual è l'animale terrestre più alto del mondo?",
+            risposte: ["L'elefante", "La giraffa", "L'orso polare"],
+            corretta: 1
+        },
+        {
+            emoji: "🐝",
+            testo: "Quale insetto produce il miele?",
+            risposte: ["La farfalla", "La coccinella", "L'ape"],
+            corretta: 2
+        },
+        {
+            emoji: "🐙",
+            testo: "Quanti tentacoli ha un polpo?",
+            risposte: ["8 tentacoli", "4 tentacoli", "12 tentacoli"],
+            corretta: 0
+        },
+        {
+            emoji: "🐧",
+            testo: "Dove vivono i pinguini?",
+            risposte: ["Nel deserto", "Al Polo Sud", "Nella giungla"],
+            corretta: 1
+        },
+        {
+            emoji: "🦎",
+            testo: "Quale animale cambia colore per mimetizzarsi?",
+            risposte: ["Il camaleonte", "Il criceto", "Il coniglio"],
+            corretta: 0
+        }
+    ];
+
+    let indice = 0;
+    let punti = 0;
+    let bloccato = false;
+
+    function mostraDomanda() {
+        bloccato = false;
+        document.getElementById("feedback").textContent = "";
+        const q = domande[indice];
+        document.getElementById("emoji").textContent = q.emoji;
+        document.getElementById("domanda").textContent = q.testo;
+        const contenitore = document.getElementById("opzioni");
+        contenitore.innerHTML = "";
+
+        q.risposte.forEach((risposta, i) => {
+            const btn = document.createElement("button");
+            btn.textContent = risposta;
+            btn.onclick = () => controlla(i);
+            contenitore.appendChild(btn);
+        });
+    }
+
+    function controlla(scelta) {
+        if (bloccato) return;
+        bloccato = true;
+        const feedback = document.getElementById("feedback");
+
+        if (scelta === domande[indice].corretta) {
+            punti++;
+            document.getElementById("punteggio").textContent = "Punti: " + punti;
+            feedback.textContent = "🎉 Esatto! Bravissimo!";
+            feedback.style.color = "#2ecc71";
+        } else {
+            feedback.textContent = "❌ Ops! Risposta sbagliata!";
+            feedback.style.color = "#e74c3c";
+        }
+
+        setTimeout(() => {
+            indice++;
+            if (indice < domande.length) {
+                mostraDomanda();
+            } else {
+                mostraFine();
+            }
+        }, 1200);
+    }
+
+    function mostraFine() {
+        document.getElementById("gioco").innerHTML = `
+            <div class="emoji">🏆</div>
+            <div class="domanda">Quiz completato!</div>
+            <p style="font-size: 20px;">Hai totalizzato <b>${punti} su ${domande.length}</b> punti!</p>
+            <button class="rigioca" onclick="location.reload()">Gioca ancora 🔄</button>
+        `;
+    }
+
+    mostraDomanda();
+</script>
+
+</body>
+</html>
